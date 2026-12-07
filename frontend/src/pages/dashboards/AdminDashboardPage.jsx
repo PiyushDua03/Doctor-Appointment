@@ -12,6 +12,8 @@ import {
   Plus,
   Download,
   X,
+  Search,
+  Eye,
 } from 'lucide-react';
 
 export const AdminDashboardPage = () => {
@@ -34,6 +36,16 @@ export const AdminDashboardPage = () => {
   const [patients, setPatients] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Feature 1: Search & Status Filters
+  const [doctorSearch, setDoctorSearch] = useState('');
+  const [doctorStatusFilter, setDoctorStatusFilter] = useState('all');
+  const [patientSearch, setPatientSearch] = useState('');
+  const [appointmentSearch, setAppointmentSearch] = useState('');
+  const [appointmentStatusFilter, setAppointmentStatusFilter] = useState('all');
+
+  // Feature 2: Doctor Credential Inspector Modal
+  const [selectedDoctor, setSelectedDoctor] = useState(null);
 
   // Add Doctor Modal
   const [addDoctorModalOpen, setAddDoctorModalOpen] = useState(false);
@@ -175,13 +187,53 @@ export const AdminDashboardPage = () => {
     }
   };
 
+  const filteredDoctors = doctors.filter((doc) => {
+    const status = doc.approvalStatus || 'pending';
+    if (doctorStatusFilter !== 'all' && status !== doctorStatusFilter) return false;
+    const q = doctorSearch.trim().toLowerCase();
+    if (!q) return true;
+    return [
+      doc.name,
+      doc.userId?.email || doc.email,
+      doc.specialization,
+      doc.clinicName,
+      doc.location?.city,
+      doc.medicalRegNumber,
+    ]
+      .filter(Boolean)
+      .some((val) => val.toLowerCase().includes(q));
+  });
+
+  const filteredPatients = patients.filter((pat) => {
+    const q = patientSearch.trim().toLowerCase();
+    if (!q) return true;
+    return [pat.name, pat.email, pat.phone]
+      .filter(Boolean)
+      .some((val) => val.toLowerCase().includes(q));
+  });
+
+  const filteredAppointments = appointments.filter((apt) => {
+    if (appointmentStatusFilter !== 'all' && apt.status !== appointmentStatusFilter) return false;
+    const q = appointmentSearch.trim().toLowerCase();
+    if (!q) return true;
+    return [
+      apt.appointmentId || apt._id,
+      apt.doctorId?.name,
+      apt.doctorId?.specialization,
+      apt.patientId?.name,
+      apt.patientId?.email,
+    ]
+      .filter(Boolean)
+      .some((val) => val.toLowerCase().includes(q));
+  });
+
   const handleExportAppointmentsCsv = () => {
-    if (appointments.length === 0) {
+    if (filteredAppointments.length === 0) {
       showToast('No bookings available to export.', 'warning');
       return;
     }
     const headers = ['Booking ID', 'Patient', 'Doctor', 'Department', 'Date', 'Time', 'Fee (INR)', 'Status'];
-    const rows = appointments.map((apt) => [
+    const rows = filteredAppointments.map((apt) => [
       `"${apt.appointmentId || apt._id}"`,
       `"${apt.patientId?.name || 'Patient'}"`,
       `"${apt.doctorId?.name || 'Doctor'}"`,
@@ -198,7 +250,7 @@ export const AdminDashboardPage = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    showToast('Platform bookings CSV exported!', 'success');
+    showToast(`Exported ${filteredAppointments.length} booking(s) to CSV!`, 'success');
   };
 
   return (
@@ -320,6 +372,18 @@ export const AdminDashboardPage = () => {
           >
             <Stethoscope size={16} />
             <span>Doctor Credentials & Approvals</span>
+            {stats.pendingDoctors > 0 && (
+              <span style={{
+                background: activeTab === 'doctors' ? '#ffffff' : '#fef3c7',
+                color: '#b45309',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                padding: '1px 7px',
+                borderRadius: '9999px',
+              }}>
+                {stats.pendingDoctors}
+              </span>
+            )}
           </button>
 
           <button
@@ -368,13 +432,53 @@ export const AdminDashboardPage = () => {
         {/* TAB 1: DOCTORS APPROVALS */}
         {activeTab === 'doctors' && (
           <div className="card">
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '1.25rem' }}>Doctor Verification & Compliance</h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
+              <h3 style={{ fontSize: '1.25rem', margin: 0 }}>Doctor Verification & Compliance</h3>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative' }}>
+                  <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search doctor, city, reg no..."
+                    value={doctorSearch}
+                    onChange={(e) => setDoctorSearch(e.target.value)}
+                    style={{ paddingLeft: '32px', height: '36px', fontSize: '0.85rem', width: '230px' }}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '4px', background: '#f1f5f9', padding: '3px', borderRadius: '8px' }}>
+                  {['all', 'pending', 'approved', 'rejected'].map((status) => (
+                    <button
+                      key={status}
+                      type="button"
+                      onClick={() => setDoctorStatusFilter(status)}
+                      style={{
+                        border: 'none',
+                        borderRadius: '6px',
+                        padding: '0.35rem 0.7rem',
+                        fontSize: '0.78rem',
+                        fontWeight: 700,
+                        textTransform: 'capitalize',
+                        cursor: 'pointer',
+                        background: doctorStatusFilter === status ? '#ffffff' : 'transparent',
+                        color: doctorStatusFilter === status ? 'var(--navy-dark)' : 'var(--navy-muted)',
+                        boxShadow: doctorStatusFilter === status ? 'var(--shadow-sm)' : 'none',
+                      }}
+                    >
+                      {status}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
             {loading ? (
               <div style={{ textAlign: 'center', padding: '3rem 0' }}>
                 <div style={{ display: 'inline-block', width: '32px', height: '32px', border: '3px solid #e2e8f0', borderTopColor: 'var(--primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
               </div>
-            ) : doctors.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--navy-muted)' }}>No doctors found.</div>
+            ) : filteredDoctors.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--navy-muted)' }}>
+                {doctors.length === 0 ? 'No doctors found.' : 'No doctors match the current search or filter.'}
+              </div>
             ) : (
               <div className="table-responsive">
                 <table className="data-table">
@@ -390,7 +494,7 @@ export const AdminDashboardPage = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {doctors.map((doc) => {
+                    {filteredDoctors.map((doc) => {
                       const isApproved = doc.approvalStatus === 'approved';
                       return (
                         <tr key={doc._id}>
@@ -413,6 +517,14 @@ export const AdminDashboardPage = () => {
                           </td>
                           <td style={{ textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: '0.4rem' }}>
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-sm"
+                                onClick={() => setSelectedDoctor(doc)}
+                                title="Inspect Credentials & Profile"
+                              >
+                                <Eye size={14} />
+                              </button>
                               {isApproved ? (
                                 <button
                                   type="button"
@@ -454,13 +566,28 @@ export const AdminDashboardPage = () => {
         {/* TAB 2: PATIENTS */}
         {activeTab === 'patients' && (
           <div className="card">
-            <h3 style={{ fontSize: '1.25rem', marginBottom: '1.25rem' }}>Registered Patient Users</h3>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
+              <h3 style={{ fontSize: '1.25rem', margin: 0 }}>Registered Patient Users</h3>
+              <div style={{ position: 'relative' }}>
+                <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Search patient name, email, phone..."
+                  value={patientSearch}
+                  onChange={(e) => setPatientSearch(e.target.value)}
+                  style={{ paddingLeft: '32px', height: '36px', fontSize: '0.85rem', width: '260px' }}
+                />
+              </div>
+            </div>
             {loading ? (
               <div style={{ textAlign: 'center', padding: '3rem 0' }}>
                 <div style={{ display: 'inline-block', width: '32px', height: '32px', border: '3px solid #e2e8f0', borderTopColor: 'var(--primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
               </div>
-            ) : patients.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--navy-muted)' }}>No patients registered yet.</div>
+            ) : filteredPatients.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--navy-muted)' }}>
+                {patients.length === 0 ? 'No patients registered yet.' : 'No patients match your search.'}
+              </div>
             ) : (
               <div className="table-responsive">
                 <table className="data-table">
@@ -474,7 +601,7 @@ export const AdminDashboardPage = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {patients.map((pat) => (
+                    {filteredPatients.map((pat) => (
                       <tr key={pat._id}>
                         <td><strong>{pat.name}</strong></td>
                         <td>{pat.email}</td>
@@ -495,17 +622,44 @@ export const AdminDashboardPage = () => {
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '1rem' }}>
               <h3 style={{ fontSize: '1.25rem', margin: 0 }}>All Platform Bookings</h3>
-              <button type="button" onClick={handleExportAppointmentsCsv} className="btn btn-outline btn-sm">
-                <Download size={14} />
-                <span>Export CSV</span>
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
+                <div style={{ position: 'relative' }}>
+                  <Search size={15} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
+                  <input
+                    type="text"
+                    className="form-control"
+                    placeholder="Search ID, doctor, patient..."
+                    value={appointmentSearch}
+                    onChange={(e) => setAppointmentSearch(e.target.value)}
+                    style={{ paddingLeft: '32px', height: '36px', fontSize: '0.85rem', width: '220px' }}
+                  />
+                </div>
+                <select
+                  className="form-select"
+                  value={appointmentStatusFilter}
+                  onChange={(e) => setAppointmentStatusFilter(e.target.value)}
+                  style={{ height: '36px', fontSize: '0.85rem', width: 'auto', padding: '0 2rem 0 0.75rem' }}
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button type="button" onClick={handleExportAppointmentsCsv} className="btn btn-outline btn-sm">
+                  <Download size={14} />
+                  <span>Export CSV ({filteredAppointments.length})</span>
+                </button>
+              </div>
             </div>
             {loading ? (
               <div style={{ textAlign: 'center', padding: '3rem 0' }}>
                 <div style={{ display: 'inline-block', width: '32px', height: '32px', border: '3px solid #e2e8f0', borderTopColor: 'var(--primary)', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
               </div>
-            ) : appointments.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--navy-muted)' }}>No appointments recorded.</div>
+            ) : filteredAppointments.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--navy-muted)' }}>
+                {appointments.length === 0 ? 'No appointments recorded.' : 'No bookings match the current search or filter.'}
+              </div>
             ) : (
               <div className="table-responsive">
                 <table className="data-table">
@@ -521,7 +675,7 @@ export const AdminDashboardPage = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {appointments.map((apt) => (
+                    {filteredAppointments.map((apt) => (
                       <tr key={apt._id}>
                         <td style={{ fontFamily: 'monospace', fontWeight: 700 }}>
                           {apt.appointmentId || apt._id?.slice(-8)}
@@ -545,6 +699,97 @@ export const AdminDashboardPage = () => {
           </div>
         )}
       </div>
+
+      {/* DOCTOR CREDENTIAL INSPECTOR MODAL */}
+      {selectedDoctor && (
+        <div className="modal-overlay" onClick={() => setSelectedDoctor(null)}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '560px' }}>
+            <div className="modal-header">
+              <div>
+                <h3 style={{ margin: 0, fontSize: '1.2rem' }}>{selectedDoctor.name}</h3>
+                <span style={{ fontSize: '0.82rem', color: 'var(--navy-muted)' }}>
+                  {selectedDoctor.specialization} • {selectedDoctor.experience || 5} yrs experience
+                </span>
+              </div>
+              <button type="button" onClick={() => setSelectedDoctor(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className="modal-body" style={{ display: 'flex', flexDirection: 'column', gap: '0.9rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', fontSize: '0.88rem' }}>
+                <div>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem' }}>Medical Reg. No</div>
+                  <strong style={{ fontFamily: 'monospace' }}>{selectedDoctor.medicalRegNumber || 'MCI-84920-IND'}</strong>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem' }}>Approval Status</div>
+                  <span className={`badge ${selectedDoctor.approvalStatus === 'approved' ? 'badge-completed' : 'badge-pending'}`}>
+                    {selectedDoctor.approvalStatus || 'pending'}
+                  </span>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem' }}>Email</div>
+                  <div>{selectedDoctor.userId?.email || selectedDoctor.email || 'N/A'}</div>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem' }}>Phone</div>
+                  <div>{selectedDoctor.userId?.phone || selectedDoctor.phone || 'N/A'}</div>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem' }}>Consultation Fee</div>
+                  <strong>₹{selectedDoctor.consultationFee || 500}</strong>
+                </div>
+                <div>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem' }}>Clinic & Location</div>
+                  <div>{selectedDoctor.clinicName || 'Clinic'}, {selectedDoctor.location?.city || 'New Delhi'}</div>
+                </div>
+              </div>
+
+              {selectedDoctor.qualifications?.length > 0 && (
+                <div style={{ fontSize: '0.86rem' }}>
+                  <div style={{ color: 'var(--navy-muted)', fontSize: '0.75rem', marginBottom: '2px' }}>Qualifications</div>
+                  <div>{selectedDoctor.qualifications.join(', ')}</div>
+                </div>
+              )}
+
+              {selectedDoctor.bio && (
+                <div style={{ fontSize: '0.86rem', background: '#f8fafc', padding: '0.75rem', borderRadius: '10px', color: 'var(--navy-slate)' }}>
+                  {selectedDoctor.bio}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '0.5rem' }}>
+                <button type="button" onClick={() => setSelectedDoctor(null)} className="btn btn-secondary btn-sm">
+                  Close
+                </button>
+                {selectedDoctor.approvalStatus === 'approved' ? (
+                  <button
+                    type="button"
+                    className="btn btn-warning btn-sm"
+                    onClick={() => {
+                      handleToggleDoctorApproval(selectedDoctor._id, 'rejected');
+                      setSelectedDoctor(null);
+                    }}
+                  >
+                    Suspend Doctor
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="btn btn-success btn-sm"
+                    onClick={() => {
+                      handleToggleDoctorApproval(selectedDoctor._id, 'approved');
+                      setSelectedDoctor(null);
+                    }}
+                  >
+                    Approve Doctor
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ADD DOCTOR MODAL */}
       {addDoctorModalOpen && (

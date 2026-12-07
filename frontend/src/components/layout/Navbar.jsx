@@ -129,7 +129,6 @@ export const Navbar = () => {
       { label: 'Doctor Approvals', to: '/admin-dashboard?tab=doctors', match: { path: '/admin-dashboard', tab: 'doctors', defaultTab: true }, icon: <ShieldCheck size={16} /> },
       { label: 'Patients', to: '/admin-dashboard?tab=patients', match: { path: '/admin-dashboard', tab: 'patients' }, icon: <Users size={16} /> },
       { label: 'All Bookings', to: '/admin-dashboard?tab=appointments', match: { path: '/admin-dashboard', tab: 'appointments' }, icon: <Calendar size={16} /> },
-      { label: 'Public Directory', to: '/doctors', icon: <Stethoscope size={16} /> },
     ],
   };
 
