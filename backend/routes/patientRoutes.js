@@ -6,11 +6,15 @@ const {
   getPatientStats,
   getPatientRecords,
   createPatientRecord,
+  getRecordFile,
   deletePatientRecord,
   getRecordsForDoctor,
 } = require('../controllers/patientController');
-const { protect } = require('../middleware/authMiddleware');
+const { protect, protectQueryOrHeader } = require('../middleware/authMiddleware');
 const { authorize } = require('../middleware/roleMiddleware');
+
+// Stream attached medical report PDF/image (accepts Bearer header or ?token= for img/iframe embeds)
+router.get('/records/:id/file', protectQueryOrHeader, getRecordFile);
 
 router.use(protect);
 

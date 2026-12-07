@@ -1,6 +1,8 @@
+const path = require('path');
 const dotenv = require('dotenv');
-// Load environment variables before anything else
-dotenv.config();
+// Load environment variables from backend/.env or root .env
+dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '../.env') });
 
 const app = require('./app');
 const connectDB = require('./config/db');
@@ -42,4 +44,8 @@ const startServer = async () => {
   }
 };
 
-startServer();
+if (require.main === module) {
+  startServer();
+}
+
+module.exports = app;

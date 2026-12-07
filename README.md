@@ -37,7 +37,7 @@
 
 | Layer | Technologies Used |
 |---|---|
-| **Frontend** | HTML5, Modern Vanilla CSS (Design System & Custom Properties), Vanilla JavaScript (ES6+), Google Fonts (Plus Jakarta Sans & Inter) |
+| **Frontend** | React 18, Vite 6, React Router v6, Lucide React Icons, Modern CSS Custom Properties, Google Fonts (Plus Jakarta Sans & Inter) |
 | **Backend** | Node.js, Express.js |
 | **Database** | MongoDB Atlas / Local MongoDB, Mongoose ODM |
 | **Authentication** | JWT (JSON Web Tokens), bcryptjs password hashing |
@@ -55,7 +55,7 @@ DoctorP strictly implements the **Model-View-Controller (MVC)** architectural pa
 ```
                   ┌─────────────────────────────────────────┐
                   │                 BROWSER                 │
-                  │   HTML5 / CSS3 / JavaScript (The Views) │
+                  │     React 18 + Vite SPA (The Views)     │
                   └────────────────────┬────────────────────┘
                                        │ HTTP / JSON
                                        ▼
@@ -87,7 +87,7 @@ DoctorP strictly implements the **Model-View-Controller (MVC)** architectural pa
 ```
 
 - **Models (`backend/models/`):** Define MongoDB schemas, validation rules, relationships (`ref`), and unique compound indexes to ensure data integrity and prevent duplicate slot bookings.
-- **Views (`frontend/`):** Responsive, accessible HTML5 templates styled with modern CSS custom properties and driven by modular client-side JavaScript.
+- **Views (`frontend/src/`):** Modular React 18 SPA built with Vite, React Router, Context API (`AuthContext`, `ToastContext`), and feature-grouped pages & modals.
 - **Controllers (`backend/controllers/`):** Contain all application business logic, validation rules, conflict checking, and database operations.
 - **Routes (`backend/routes/`):** Map incoming HTTP verbs and URIs to controller functions without containing database queries.
 - **Middleware (`backend/middleware/`):** Centralized JWT verification, role-based authorization (`patient`, `doctor`, `admin`), rate limiting, request validation, and global error handling.
@@ -97,45 +97,62 @@ DoctorP strictly implements the **Model-View-Controller (MVC)** architectural pa
 ## 📁 Repository Structure
 
 ```
-doctorp/
-├── frontend/                     # Frontend Client
-│   ├── css/
-│   │   └── style.css             # Healthcare Design System & Components
-│   ├── js/
-│   │   ├── config.js             # Dynamic API URL resolution
-│   │   ├── api.js                # Unified API client & Toast system
-│   │   ├── auth.js               # Auth state & route guards
-│   │   ├── navbar.js             # Dynamic header & footer injector
-│   │   ├── home.js               # Hero search, categories, AI symptom checker
-│   │   ├── doctors.js            # Directory filtering & pagination
-│   │   ├── doctor-details.js     # Live slots & booking modal
-│   │   ├── login.js              # Login with 1-click demo tabs
-│   │   ├── register.js           # Patient & doctor registration
-│   │   ├── patient-dashboard.js  # Patient bookings & review modal
-│   │   ├── doctor-dashboard.js   # Doctor appointments & slots
-│   │   └── admin-dashboard.js    # Platform metrics & approvals
-│   ├── index.html                # Home Landing Page
-│   ├── doctors.html              # Find Doctors Directory
-│   ├── doctor-details.html       # Doctor Profile & Slot Picker
-│   ├── login.html                # User Sign In
-│   ├── register.html             # User Registration
-│   ├── patient-dashboard.html    # Patient Portal
-│   ├── doctor-dashboard.html     # Doctor Workspace
-│   ├── admin-dashboard.html      # Administrative Console
-│   ├── my-appointments.html      # Quick Appointment Tracker
+doctorp-healthcare-booking/
+├── frontend/                              # React 18 + Vite SPA Frontend
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── doctors/
+│   │   │   │   └── DoctorCard.jsx
+│   │   │   ├── layout/
+│   │   │   │   ├── Footer.jsx
+│   │   │   │   └── Navbar.jsx
+│   │   │   ├── modals/
+│   │   │   │   ├── DigitalPassModal.jsx
+│   │   │   │   ├── PaymentModal.jsx
+│   │   │   │   ├── PrescriptionViewerModal.jsx
+│   │   │   │   ├── ReviewModal.jsx
+│   │   │   │   └── SymptomCheckerModal.jsx
+│   │   │   └── telehealth/
+│   │   │       └── TelehealthRoom.jsx
+│   │   ├── context/
+│   │   │   ├── AuthContext.jsx
+│   │   │   └── ToastContext.jsx
+│   │   ├── pages/
+│   │   │   ├── auth/
+│   │   │   │   ├── LoginPage.jsx
+│   │   │   │   └── RegisterPage.jsx
+│   │   │   ├── dashboards/
+│   │   │   │   ├── AdminDashboardPage.jsx
+│   │   │   │   ├── DoctorDashboardPage.jsx
+│   │   │   │   └── PatientDashboardPage.jsx
+│   │   │   └── public/
+│   │   │       ├── DoctorDetailsPage.jsx
+│   │   │       ├── DoctorsPage.jsx
+│   │   │       ├── HomePage.jsx
+│   │   │       ├── MyAppointmentsPage.jsx
+│   │   │       └── NotFoundPage.jsx
+│   │   ├── services/
+│   │   │   └── api.js                     # Unified fetch client
+│   │   ├── styles/
+│   │   │   └── index.css                  # Healthcare design system
+│   │   ├── App.jsx                        # React Router & layout shell
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── vite.config.js
 │   ├── .env.example
 │   └── package.json
 │
-├── backend/                      # Backend REST API
+├── backend/                               # Backend REST API (Express + Mongoose)
 │   ├── config/
-│   │   └── db.js                 # MongoDB connection
+│   │   └── db.js                          # MongoDB connection
 │   ├── models/
-│   │   ├── User.js               # User accounts & auth
-│   │   ├── DoctorProfile.js      # Doctor credentials & clinical data
-│   │   ├── Appointment.js        # Scheduled appointments & status
-│   │   ├── Slot.js               # Live slot locking & status
-│   │   ├── Review.js             # Patient ratings & comments
-│   │   └── Symptom.js            # AI symptom taxonomy
+│   │   ├── User.js                        # User accounts & auth
+│   │   ├── DoctorProfile.js               # Doctor credentials & clinical data
+│   │   ├── Appointment.js                 # Scheduled appointments & status
+│   │   ├── Slot.js                        # Live slot locking & status
+│   │   ├── MedicalRecord.js               # Patient medical records vault
+│   │   ├── Review.js                      # Patient ratings & comments
+│   │   └── Symptom.js                     # AI symptom taxonomy
 │   ├── controllers/
 │   │   ├── authController.js
 │   │   ├── doctorController.js
@@ -153,29 +170,28 @@ doctorp/
 │   │   ├── symptomRoutes.js
 │   │   └── reviewRoutes.js
 │   ├── middleware/
-│   │   ├── authMiddleware.js     # JWT token verification
-│   │   ├── roleMiddleware.js     # Role-based access control
-│   │   ├── errorMiddleware.js    # Centralized 404 & error handler
-│   │   └── validateRequest.js    # Request validation checker
+│   │   ├── authMiddleware.js              # JWT token verification
+│   │   ├── roleMiddleware.js              # Role-based access control
+│   │   ├── errorMiddleware.js             # Centralized 404 & error handler
+│   │   └── validateRequest.js             # Request validation checker
 │   ├── utils/
-│   │   └── generateToken.js      # JWT generator
+│   │   └── generateToken.js               # JWT generator
 │   ├── scripts/
-│   │   └── seedDoctors.js        # Realistic seed data script
-│   ├── tests/
-│   │   └── api.test.js           # Automated 31-point API test runner
-│   ├── app.js                    # Express app configuration
-│   ├── server.js                 # Server entry & port binding
-│   ├── .env.example
-│   ├── .gitignore
+│   │   └── seedDoctors.js                 # Realistic seed data script
+│   ├── app.js                             # Express app, API routes, & SPA serving
+│   ├── server.js                          # Backend server entrypoint
 │   └── package.json
 │
-├── docs/                         # Project Documentation
-│   ├── API_DOCUMENTATION.md      # Complete REST API reference
-│   ├── POSTMAN_TESTING.md        # Postman & Thunder Client testing guide
-│   └── doctor_appointment.postman_collection.json # Postman v2.1 collection
+├── docs/                                  # Project Documentation
+│   ├── API_DOCUMENTATION.md               # Complete REST API reference
+│   ├── POSTMAN_TESTING.md                 # Postman & Thunder Client testing guide
+│   ├── doctor_appointment_documentation.md
+│   └── doctor_appointment.postman_collection.json
 │
-├── .gitignore                    # Root gitignore
-└── README.md                     # Project Master Guide
+├── package.json                           # Root scripts (start, dev, build, seed)
+├── .env.example
+├── .gitignore                             # Root gitignore
+└── README.md                              # Project Master Guide
 ```
 
 ---
@@ -193,12 +209,11 @@ cd doctorp
 ```
 
 ### 2. Configure Environment Variables
-Inside `backend/`, copy the example file to `.env`:
+At the project root, copy `.env.example` to `.env`:
 ```bash
-cd backend
 cp .env.example .env
 ```
-Ensure your `backend/.env` contains:
+Ensure your `.env` contains:
 ```env
 PORT=5000
 NODE_ENV=development
@@ -211,8 +226,8 @@ CLIENT_URL=http://localhost:5173
 
 ### 3. Install Dependencies
 ```bash
-# In backend directory:
 npm install
+npm install --prefix frontend
 ```
 
 ### 4. Seed the Database
@@ -288,42 +303,10 @@ For quick evaluation during college demos, use these accounts (or click the **1-
 2. Connect your GitHub repository.
 3. Configure:
    - **Root Directory:** `frontend`
-   - **Build Command:** *(Leave empty, static site)*
-   - **Output Directory:** `.`
-4. In `frontend/js/config.js`, set your deployed Render backend URL or inject `window.DOCTORP_API_URL = "https://<your-render-url>.onrender.com/api";`.
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+4. Set `VITE_API_BASE_URL=https://<your-render-url>.onrender.com/api` in your frontend environment variables.
 5. Deploy and verify seamless communication with your cloud API.
-
----
-
-## 🧪 Testing Summary
-
-To run all automated API tests:
-```bash
-cd backend
-npm test
-```
-Result:
-```
-  ✅ PASS: Health endpoint returns 200 OK
-  ✅ PASS: Patient registration returns 201 Created
-  ✅ PASS: Login returns 200 OK & JWT
-  ✅ PASS: Invalid credentials return 401 Unauthorized
-  ✅ PASS: GET /doctors returns 200 OK
-  ✅ PASS: Doctor ID matches requested ID
-  ✅ PASS: GET /doctors/:id/availability returns 200 OK
-  ✅ PASS: Booking returns 201 Created
-  ✅ PASS: Duplicate booking returns 409 Conflict
-  ✅ PASS: GET /appointments/my returns 200 OK
-  ✅ PASS: Appointment cancellation returns 200 OK
-  ✅ PASS: Patient forbidden on doctor endpoint returns 403
-  ✅ PASS: Patient forbidden on admin dashboard returns 403
-  ✅ PASS: Admin can access admin dashboard (200 OK)
-  ✅ PASS: Symptom check returns 200 OK (Cardiology, High Urgency)
-  ✅ PASS: Malformed input returns 400 Bad Request
-──────────────────────────────────────────────────
-📊 Test Summary: 31 PASSED, 0 FAILED
-🎉 ALL API TESTS PASSED SUCCESSFULLY!
-```
 
 ---
 
