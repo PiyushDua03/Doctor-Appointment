@@ -64,10 +64,6 @@ const appointmentSchema = new mongoose.Schema(
       required: true,
       default: 500,
     },
-    platformFee: {
-      type: Number,
-      default: 0,
-    },
     paymentStatus: {
       type: String,
       enum: ['pending', 'paid', 'refunded', 'pay_at_clinic'],
@@ -76,10 +72,6 @@ const appointmentSchema = new mongoose.Schema(
     paymentMethod: {
       type: String,
       default: 'UPI / Online',
-    },
-    paymentOrderId: {
-      type: String,
-      default: '',
     },
     transactionId: {
       type: String,
@@ -103,28 +95,6 @@ const appointmentSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
-    rescheduledCount: {
-      type: Number,
-      default: 0,
-    },
-    previousSchedule: {
-      date: { type: String, default: '' },
-      startTime: { type: String, default: '' },
-    },
-    tokenNumber: {
-      type: Number,
-      default: null,
-    },
-    opdStatus: {
-      type: String,
-      enum: ['waiting', 'in_consultation', 'served'],
-      default: 'waiting',
-    },
-    triageSummary: {
-      urgency: { type: String, default: '' },
-      duration: { type: String, default: '' },
-      severity: { type: Number, default: null },
-    },
   },
   {
     timestamps: true,
@@ -146,19 +116,12 @@ appointmentSchema.virtual('time').get(function () {
   this.startTime = v;
 });
 
-// Auto-generate realistic appointmentId, endTime, and video meeting link
+// Auto-generate realistic appointmentId and video meeting link
 appointmentSchema.pre('save', function () {
   if (!this.appointmentId) {
     const today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
     const rand = Math.floor(1000 + Math.random() * 9000);
     this.appointmentId = `APT-${today}-${rand}`;
-  }
-  if ((this.isModified('startTime') || !this.endTime) && this.startTime && this.startTime.includes(':')) {
-    const [h, m] = this.startTime.split(':').map(Number);
-    const endTotal = h * 60 + m + 30;
-    const endH = String(Math.floor(endTotal / 60)).padStart(2, '0');
-    const endM = String(endTotal % 60).padStart(2, '0');
-    this.endTime = `${endH}:${endM}`;
   }
   if (!this.meetingLink && this.consultationType === 'Video Consultation') {
     this.meetingLink = `https://meet.doctorp.com/room/${this.appointmentId}`;

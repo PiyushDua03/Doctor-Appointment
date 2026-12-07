@@ -16,7 +16,6 @@ frontend/.env.local
 dist/
 build/
 frontend/dist/
-backend/uploads/
 
 # Logs
 npm-debug.log*

@@ -1,30 +1,15 @@
 {
   "name": "doctorp",
   "version": "1.0.0",
-  "description": "",
-  "main": "backend/server.js",
+  "description": "DoctorP - Full-Stack Healthcare Appointment Booking Platform",
+  "private": true,
   "scripts": {
-    "start": "node backend/server.js",
-    "dev": "nodemon backend/server.js",
-    "build": "npm run build --prefix frontend",
-    "frontend:dev": "npm run dev --prefix frontend",
-    "frontend:build": "npm run build --prefix frontend",
-    "seed": "node backend/scripts/seedDoctors.js"
+    "setup": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "seed": "npm --prefix backend run seed",
+    "test": "npm --prefix backend test",
+    "frontend": "npm --prefix frontend start"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "dependencies": {
-    "bcryptjs": "^3.0.3",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.8",
-    "express": "^5.3.0",
-    "express-rate-limit": "^8.7.1",
-    "express-validator": "^7.3.2",
-    "helmet": "^8.3.0",
-    "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.11.3",
-    "morgan": "^1.12.1"
-  }
+  "license": "ISC"
 }

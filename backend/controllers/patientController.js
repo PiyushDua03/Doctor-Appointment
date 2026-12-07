@@ -1,19 +1,6 @@
-const fs = require('fs');
-const path = require('path');
-const mongoose = require('mongoose');
 const User = require('../models/User');
 const Appointment = require('../models/Appointment');
 const MedicalRecord = require('../models/MedicalRecord');
-
-const RECORDS_UPLOAD_DIR = path.join(__dirname, '../uploads/records');
-const MAX_UPLOAD_BYTES = 6 * 1024 * 1024; // 6 MB
-const ALLOWED_MIME_EXTENSIONS = {
-  'application/pdf': '.pdf',
-  'image/jpeg': '.jpg',
-  'image/jpg': '.jpg',
-  'image/png': '.png',
-  'image/webp': '.webp',
-};
 
 // Sample default health records for demonstration
 const defaultDemoRecords = [
@@ -150,118 +137,28 @@ const getPatientRecords = async (req, res, next) => {
   }
 };
 
-// @desc    Upload / add medical record (supports PDF & image uploads via base64 Data URI)
+// @desc    Upload / add medical record
 // @route   POST /api/patients/records
 // @access  Protected (Patient)
 const createPatientRecord = async (req, res, next) => {
   try {
-    const { title, recordType, recordDate, doctorOrLab, fileUrl, fileData, fileName, summary, tags } = req.body;
-    if (!title || !title.trim()) {
+    const { title, recordType, recordDate, doctorOrLab, fileUrl, summary, tags } = req.body;
+    if (!title) {
       return res.status(400).json({ success: false, message: 'Please provide a record title' });
     }
 
-    const recordId = new mongoose.Types.ObjectId();
-    let finalFileUrl =
-      fileUrl || 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80';
-    let storedFileName = '';
-    let originalFileName = '';
-    let mimeType = '';
-    let fileSize = 0;
-
-    if (fileData && typeof fileData === 'string') {
-      const match = /^data:([a-zA-Z0-9/+.-]+);base64,([A-Za-z0-9+/=]+)$/.exec(fileData.trim());
-      if (!match) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid file format. Please upload a valid PDF, PNG, JPG, or WEBP report.',
-        });
-      }
-
-      mimeType = match[1].toLowerCase();
-      const ext = ALLOWED_MIME_EXTENSIONS[mimeType];
-      if (!ext) {
-        return res.status(400).json({
-          success: false,
-          message: 'Unsupported file type. Allowed formats: PDF, PNG, JPG, WEBP.',
-        });
-      }
-
-      const buffer = Buffer.from(match[2], 'base64');
-      if (!buffer.length || buffer.length > MAX_UPLOAD_BYTES) {
-        return res.status(400).json({
-          success: false,
-          message: 'File size must be greater than 0 bytes and under 6 MB.',
-        });
-      }
-
-      await fs.promises.mkdir(RECORDS_UPLOAD_DIR, { recursive: true });
-      storedFileName = `${recordId.toString()}${ext}`;
-      const absFilePath = path.join(RECORDS_UPLOAD_DIR, storedFileName);
-      await fs.promises.writeFile(absFilePath, buffer);
-
-      originalFileName = path.basename(fileName || `${title.trim()}${ext}`);
-      fileSize = buffer.length;
-      finalFileUrl = `/api/patients/records/${recordId.toString()}/file`;
-    }
-
     const record = await MedicalRecord.create({
-      _id: recordId,
       patientId: req.user._id,
       title: title.trim(),
       recordType: recordType || 'Lab Report',
       recordDate: recordDate || new Date().toISOString().slice(0, 10),
       doctorOrLab: doctorOrLab || 'Apollo Diagnostics & Health Labs',
-      fileUrl: finalFileUrl,
-      originalFileName,
-      storedFileName,
-      mimeType,
-      fileSize,
+      fileUrl: fileUrl || 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80',
       summary: summary || 'Report uploaded by patient.',
-      tags: tags || (storedFileName ? ['Uploaded File', mimeType === 'application/pdf' ? 'PDF' : 'Scan'] : ['Verified Document']),
+      tags: tags || ['Verified Document'],
     });
 
     res.status(201).json({ success: true, message: 'Medical record added successfully', record });
-  } catch (error) {
-    next(error);
-  }
-};
-
-// @desc    Stream uploaded medical record file (authorized patient, doctor, or admin)
-// @route   GET /api/patients/records/:id/file
-// @access  Protected (Header or ?token= query param)
-const getRecordFile = async (req, res, next) => {
-  try {
-    const record = await MedicalRecord.findById(req.params.id);
-    if (!record) {
-      return res.status(404).json({ success: false, message: 'Medical record not found' });
-    }
-
-    const isOwner = record.patientId.toString() === req.user._id.toString();
-    const isPrivileged = req.user.role === 'doctor' || req.user.role === 'admin';
-    if (!isOwner && !isPrivileged) {
-      return res.status(403).json({ success: false, message: 'Not authorized to view this medical file.' });
-    }
-
-    if (!record.storedFileName) {
-      if (record.fileUrl && /^https?:\/\//i.test(record.fileUrl)) {
-        return res.redirect(record.fileUrl);
-      }
-      return res.status(404).json({ success: false, message: 'No uploaded file attached to this record.' });
-    }
-
-    const safeBase = path.basename(record.storedFileName);
-    const absPath = path.join(RECORDS_UPLOAD_DIR, safeBase);
-    if (!fs.existsSync(absPath)) {
-      return res.status(404).json({ success: false, message: 'Attached file is missing on server.' });
-    }
-
-    res.removeHeader('X-Frame-Options');
-    res.setHeader('Content-Type', record.mimeType || 'application/octet-stream');
-    res.setHeader(
-      'Content-Disposition',
-      `inline; filename="${(record.originalFileName || safeBase).replace(/"/g, '')}"`
-    );
-    return res.sendFile(absPath);
   } catch (error) {
     next(error);
   }
@@ -278,10 +175,6 @@ const deletePatientRecord = async (req, res, next) => {
     });
     if (!record) {
       return res.status(404).json({ success: false, message: 'Record not found or unauthorized' });
-    }
-    if (record.storedFileName) {
-      const safePath = path.join(RECORDS_UPLOAD_DIR, path.basename(record.storedFileName));
-      await fs.promises.unlink(safePath).catch(() => {});
     }
     res.status(200).json({ success: true, message: 'Medical record removed' });
   } catch (error) {
@@ -317,7 +210,6 @@ module.exports = {
   getPatientStats,
   getPatientRecords,
   createPatientRecord,
-  getRecordFile,
   deletePatientRecord,
   getRecordsForDoctor,
 };
