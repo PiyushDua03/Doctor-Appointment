@@ -31,22 +31,6 @@ const medicalRecordSchema = new mongoose.Schema(
       type: String,
       default: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=600&q=80',
     },
-    originalFileName: {
-      type: String,
-      default: '',
-    },
-    storedFileName: {
-      type: String,
-      default: '',
-    },
-    mimeType: {
-      type: String,
-      default: '',
-    },
-    fileSize: {
-      type: Number,
-      default: 0,
-    },
     summary: {
       type: String,
       default: '',

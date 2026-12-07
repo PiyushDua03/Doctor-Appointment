@@ -3,9 +3,7 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const path = require('path');
-const fs = require('fs');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
-const { protect } = require('./middleware/authMiddleware');
 
 // Route imports
 const authRoutes = require('./routes/authRoutes');
@@ -15,12 +13,11 @@ const patientRoutes = require('./routes/patientRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const symptomRoutes = require('./routes/symptomRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
-const notificationRoutes = require('./routes/notificationRoutes');
-const opdRoutes = require('./routes/opdRoutes');
+const telehealthRoutes = require('./routes/telehealthRoutes');
 
 const app = express();
 
-// Security HTTP headers configured for React, Leaflet, and Google Fonts assets
+// Security HTTP headers configured for external maps, fonts, media, and inline handlers
 app.use(
   helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },
@@ -60,92 +57,22 @@ if (process.env.NODE_ENV === 'development') {
 }
 
 // Request parsers
-app.use(express.json({ limit: '15mb' }));
-app.use(express.urlencoded({ extended: true, limit: '15mb' }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Serve built React frontend static files from frontend/dist
-const frontendDistPath = path.join(__dirname, '../frontend/dist');
-if (fs.existsSync(frontendDistPath)) {
-  app.use(express.static(frontendDistPath));
-}
+// Serve frontend static files directly from Express for all-in-one run!
+const frontendPath = path.join(__dirname, '../frontend');
+app.use(express.static(frontendPath));
 
-// Health check endpoint
+// Health check endpoint (Mandatory for Render & Section 7)
 app.get('/api/health', (req, res) => {
   res.status(200).json({
     status: 'ok',
-    service: 'DoctorP Appointment API',
+    service: 'Doctor Appointment API',
     uptime: `${Math.floor(process.uptime())}s`,
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || 'development',
   });
-});
-
-// Telehealth Cross-Tab & Cross-Device Real-Time Signaling Store (WebRTC Offer/Answer/ICE + Chat)
-const activeTelehealthSignals = {};
-const SIGNAL_TTL_MS = 30 * 60 * 1000;
-
-function pruneExpiredSignals() {
-  const cutoff = Date.now() - SIGNAL_TTL_MS;
-  for (const aptId of Object.keys(activeTelehealthSignals)) {
-    activeTelehealthSignals[aptId] = activeTelehealthSignals[aptId].filter((s) => s.serverTime >= cutoff);
-    if (activeTelehealthSignals[aptId].length === 0) {
-      delete activeTelehealthSignals[aptId];
-    }
-  }
-}
-
-app.post('/api/telehealth/signal', protect, (req, res) => {
-  pruneExpiredSignals();
-  const signal = req.body;
-  if (signal && signal.appointmentId) {
-    const aptId = String(signal.appointmentId);
-    if (!activeTelehealthSignals[aptId]) {
-      activeTelehealthSignals[aptId] = [];
-    }
-    const signalItem = {
-      ...signal,
-      senderUserId: req.user._id.toString(),
-      sigId: signal.sigId || `${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      serverTime: Date.now(),
-    };
-    activeTelehealthSignals[aptId].push(signalItem);
-    if (activeTelehealthSignals[aptId].length > 80) {
-      activeTelehealthSignals[aptId].shift();
-    }
-    return res.status(200).json({ success: true, signal: signalItem });
-  }
-  res.status(400).json({ success: false, message: 'appointmentId is required' });
-});
-
-app.get('/api/telehealth/signal', protect, (req, res) => {
-  pruneExpiredSignals();
-  const since = parseInt(req.query.since || '0', 10);
-  if (since) {
-    const recent = {};
-    for (const [aptId, queue] of Object.entries(activeTelehealthSignals)) {
-      const filtered = queue.filter((s) => s.serverTime > since);
-      if (filtered.length > 0) recent[aptId] = filtered;
-    }
-    return res.status(200).json({ success: true, signals: recent, serverTime: Date.now() });
-  }
-  res.status(200).json({ success: true, signals: activeTelehealthSignals, serverTime: Date.now() });
-});
-
-app.get('/api/telehealth/signal/:appointmentId', protect, (req, res) => {
-  pruneExpiredSignals();
-  const aptId = req.params.appointmentId;
-  const since = parseInt(req.query.since || '0', 10);
-  const queue = activeTelehealthSignals[aptId] || [];
-  const signals = since ? queue.filter((s) => s.serverTime > since) : queue;
-  res.status(200).json({ success: true, signals, serverTime: Date.now() });
-});
-
-app.delete('/api/telehealth/signal/:appointmentId', protect, (req, res) => {
-  const aptId = req.params.appointmentId;
-  if (aptId && activeTelehealthSignals[aptId]) {
-    delete activeTelehealthSignals[aptId];
-  }
-  res.status(200).json({ success: true, message: 'Signal cleared' });
 });
 
 // Mount REST API routes
@@ -156,16 +83,7 @@ app.use('/api/patients', patientRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/symptoms', symptomRoutes);
 app.use('/api/reviews', reviewRoutes);
-app.use('/api/notifications', notificationRoutes);
-app.use('/api/opd', opdRoutes);
-
-// SPA Client-Side Routing Fallback for non-API GET requests
-app.use((req, res, next) => {
-  if (req.method === 'GET' && !req.path.startsWith('/api') && fs.existsSync(path.join(frontendDistPath, 'index.html'))) {
-    return res.sendFile(path.join(frontendDistPath, 'index.html'));
-  }
-  next();
-});
+app.use('/api/telehealth', telehealthRoutes);
 
 // 404 & Centralized Error Handler for API routes
 app.use((req, res, next) => {
@@ -174,7 +92,6 @@ app.use((req, res, next) => {
   }
   next();
 });
-
 app.use(errorHandler);
 
 module.exports = app;
