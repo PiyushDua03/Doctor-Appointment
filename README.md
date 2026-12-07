@@ -1,35 +1,50 @@
-# 🏥 DoctorP — Full-Stack Doctor Appointment Booking Platform
+# 🏥 DoctorP — Full-Stack Healthcare Appointment & Telehealth Platform
 
 <p align="center">
   <img src="https://img.shields.io/badge/Node.js-20+-green?style=for-the-badge&logo=nodedotjs&logoColor=white" />
-  <img src="https://img.shields.io/badge/MongoDB-Atlas-green?style=for-the-badge&logo=mongodb&logoColor=white" />
-  <img src="https://img.shields.io/badge/JWT-Auth-black?style=for-the-badge&logo=jsonwebtokens" />
-  <img src="https://img.shields.io/badge/Tests-31%20Passing-brightgreen?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Deployed-Render%20%7C%20Vercel-blue?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/React-18%20%2B%20Vite%206-61DAFB?style=for-the-badge&logo=react&logoColor=black" />
+  <img src="https://img.shields.io/badge/Express-5-000000?style=for-the-badge&logo=express&logoColor=white" />
+  <img src="https://img.shields.io/badge/MongoDB-Mongoose%209-47A248?style=for-the-badge&logo=mongodb&logoColor=white" />
+  <img src="https://img.shields.io/badge/Telehealth-WebRTC-0D9488?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Architecture-MVC-purple?style=for-the-badge" />
 </p>
 
-> **A modern, responsive, and secure healthcare appointment platform built with the MERN stack following clear MVC architecture.**  
-> College Capstone Full-Stack Web Development Project.
+> **A full-stack healthcare appointment booking, live clinic OPD queue, and WebRTC telehealth platform built with React, Vite, Express 5, and MongoDB following modular MVC architecture.**
+
+<p align="center">
+  <img src="frontend/public/images/telehealth-consult.jpg" alt="DoctorP Telehealth Video Consultation" width="860" />
+</p>
 
 ---
 
-## 🌟 Deployment Links
-- **Frontend App:** [https://doctorp.vercel.app](https://doctorp.vercel.app)
-- **Backend API:** [https://doctorp-api.onrender.com/api](https://doctorp-api.onrender.com/api)
-- **API Health Check:** [https://doctorp-api.onrender.com/api/health](https://doctorp-api.onrender.com/api/health)
+## 🖼️ Healthcare Platform Visuals
+
+<p align="center">
+  <img src="frontend/public/images/telehealth-consult.jpg" alt="HD WebRTC Telehealth Consultation" width="48%" />
+  &nbsp;
+  <img src="frontend/public/images/clinic-atrium.jpg" alt="Smart Hospital OPD Reception & Digital Kiosks" width="48%" />
+</p>
+
+| Visual | Module | Highlights |
+|---|---|---|
+| **Telehealth Consultations** | `TelehealthRoom` & `IncomingCallListener` | HD WebRTC browser calls, `getDisplayMedia` screen sharing, live clinical chat, and in-call PDF/scan report drawer |
+| **Smart OPD Experience** | `OpdQueue` & `LiveOpdQueueCard` | Daily sequential OPD token tracking (`#01`, `#02`...), Doctor **"Call Next Token"**, and live patient ETA alerts |
 
 ---
 
 ## 📌 Project Overview
-**DoctorP** connects patients with verified medical practitioners. Patients can explore doctors by department, check real-time clinic schedules, temporarily reserve slots to avoid booking conflicts, and confirm visits with unique appointment tracking IDs. Doctors can manage incoming requests and configure their clinic availability, while administrators maintain oversight of clinician credentials and platform analytics.
+
+**DoctorP** connects patients, verified doctors, and clinic administrators on a unified platform. Patients can triage symptoms, browse specialists via card grid or interactive Leaflet map, lock live consultation slots, complete HMAC-SHA256 verified checkout, track clinic OPD tokens in real time, join peer-to-peer WebRTC video calls, upload PDF/image lab reports, reschedule bookings, and review completed visits.
 
 ### ✨ Key Standout Features
-1. **🤖 AI Symptom Checker & Triage:** Conversational symptom analysis that maps patient-reported keywords to appropriate clinical specialists with categorized urgency levels (High, Medium, Low).
-2. **📅 Real-Time Slot Locking & Double-Booking Prevention:** Interactive visual slot selection (Green = Available, Yellow = Held for 5 mins, Red = Booked) enforced with server-side atomic conflict validation.
-3. **⭐ Smart Patient Review Ecosystem:** Patients review completed consultations with 1-5 star ratings, automatically recalculating the doctor's average rating in MongoDB.
-4. **📊 Role-Based Dashboards:** Dedicated workspaces for Patients (history & cancellation), Doctors (status workflow & slot schedule), and Administrators (approvals & platform volume).
-5. **⚡ 1-Click Demo Login Tabs:** Dedicated demo tabs on the login screen for instantaneous presentation to college evaluators without manual typing.
+
+1. **🎥 WebRTC Telehealth Video Calls & Live Alerts:** Peer-to-peer `RTCPeerConnection` video/audio consultations with `getDisplayMedia` screen sharing, in-call clinical chat, in-call patient records inspection drawer, graceful listen-only fallback, and live incoming call Accept/Decline prompts (`IncomingCallListener`).
+2. **🏥 Live Clinic OPD Token Queue Tracker:** Sequential daily OPD token assignment (`#01`, `#02`, ...) for confirmed In-Clinic visits, one-click Doctor **"Call Next Token"** controls, and a real-time Patient tracker showing current token, queue position, and estimated wait time.
+3. **📄 Medical Records Vault (PDF & Scan Uploads):** Encrypted vault supporting real file uploads (`.pdf`, `.png`, `.jpg`, `.webp` up to 6 MB), JWT-authorized file streaming, and inline PDF/image preview shared across the Patient Dashboard, Doctor Records Drawer, and live Telehealth Room.
+4. **🔄 One-Click Appointment Rescheduling & Notification Bell:** Reschedule upcoming appointments while keeping payment verification intact (`paid` / `pay_at_clinic`), paired with a role-aware Navbar Notification Bell for confirmations, reschedules, OPD turns, prescriptions, and refunds.
+5. **🤖 Interactive Multi-Step Symptom Triage & Booking Pre-Fill:** Weighted keyword, Hinglish, and clinical synonym analysis factoring duration, 1–10 severity, and red-flag indicators—with emergency warning alerts, pre-care guidance, and one-click booking that pre-fills symptoms into the appointment form.
+6. **💳 HMAC-SHA256 Verified Checkout & Refunds:** Server-verified payment order creation and signature validation supporting UPI, Card, NetBanking, and Pay at Clinic modes with automated refund handling on cancellations.
+7. **🛡️ Role-Specific Portals & 1-Click Demo Login:** Distinct themed navigation and dedicated dashboards for **Patient**, **Doctor**, and **Admin**, plus interactive hospital map discovery and 1-click demo sign-in for rapid evaluation.
 
 ---
 
@@ -37,60 +52,23 @@
 
 | Layer | Technologies Used |
 |---|---|
-| **Frontend** | React 18, Vite 6, React Router v6, Lucide React Icons, Modern CSS Custom Properties, Google Fonts (Plus Jakarta Sans & Inter) |
-| **Backend** | Node.js, Express.js |
-| **Database** | MongoDB Atlas / Local MongoDB, Mongoose ODM |
-| **Authentication** | JWT (JSON Web Tokens), bcryptjs password hashing |
-| **Security** | Helmet HTTP security headers, CORS origin restriction, express-rate-limit |
-| **Validation** | express-validator, custom date & slot conflict validators |
-| **Testing** | Node test runner, Postman, Thunder Client (31 Automated Tests Passed) |
-| **Deployment** | Render (Backend API), Vercel / Netlify / Render (Frontend) |
+| **Frontend** | React 18, Vite 6, React Router v6, Lucide React Icons, Leaflet 1.9.4 (Map View CSS), Custom CSS Design System, Plus Jakarta Sans & Inter Fonts |
+| **Backend** | Node.js (v18+/v20+), Express 5, REST JSON API + Local File Streaming |
+| **Database** | MongoDB (Local / MongoDB Atlas), Mongoose 9 ODM |
+| **Real-Time & Media** | WebRTC (`RTCPeerConnection`, STUN, `getDisplayMedia`), `BroadcastChannel` + Authenticated Signal Polling, Web Audio API |
+| **Authentication & Security** | JWT (`jsonwebtoken`), `bcryptjs`, HMAC-SHA256 Payment Signing (`crypto`), Helmet HTTP headers, CORS, `express-rate-limit`, `express-validator` |
 
 ---
 
 ## 🏛️ MVC Architecture
 
-DoctorP strictly implements the **Model-View-Controller (MVC)** architectural pattern:
-
+```mermaid
+flowchart TB
+    Browser["Browser (React 18 + Vite 6 SPA)"] -->|"HTTP / JSON / WebRTC Signaling"| Routes["Express 5 Routers & Middleware\n(auth, role, rate-limit, validate)"]
+    Routes --> Controllers["Controllers\n(auth, doctor, appointment, opd, patient, notification, symptom, review, admin)"]
+    Controllers --> Models["Mongoose 9 Models\n(User, DoctorProfile, Appointment, Slot, OpdQueue, MedicalRecord, Notification, Review, Symptom)"]
+    Models --> DB[("MongoDB")]
 ```
-                  ┌─────────────────────────────────────────┐
-                  │                 BROWSER                 │
-                  │     React 18 + Vite SPA (The Views)     │
-                  └────────────────────┬────────────────────┘
-                                       │ HTTP / JSON
-                                       ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                           EXPRESS ROUTERS & MIDDLEWARE                    │
-│   authRoutes.js   doctorRoutes.js   appointmentRoutes.js   adminRoutes.js │
-│             ▲                        ▲                        ▲           │
-│      authMiddleware           roleMiddleware           validateRequest    │
-└──────────────────────────────────────┬────────────────────────────────────┘
-                                       │ Delegated Request
-                                       ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                                CONTROLLERS                                │
-│   authController  doctorController  appointmentController  adminController│
-│   (Encapsulates business rules, conflict checks, status transitions)      │
-└──────────────────────────────────────┬────────────────────────────────────┘
-                                       │ Mongoose Queries
-                                       ▼
-┌───────────────────────────────────────────────────────────────────────────┐
-│                                  MODELS                                   │
-│   User.js     DoctorProfile.js     Appointment.js     Slot.js     Review  │
-│   (Data schemas, compound unique indexes, password hashing, virtuals)     │
-└──────────────────────────────────────┬────────────────────────────────────┘
-                                       │
-                                       ▼
-                                ┌──────────────┐
-                                │ MONGODB ATLAS│
-                                └──────────────┘
-```
-
-- **Models (`backend/models/`):** Define MongoDB schemas, validation rules, relationships (`ref`), and unique compound indexes to ensure data integrity and prevent duplicate slot bookings.
-- **Views (`frontend/src/`):** Modular React 18 SPA built with Vite, React Router, Context API (`AuthContext`, `ToastContext`), and feature-grouped pages & modals.
-- **Controllers (`backend/controllers/`):** Contain all application business logic, validation rules, conflict checking, and database operations.
-- **Routes (`backend/routes/`):** Map incoming HTTP verbs and URIs to controller functions without containing database queries.
-- **Middleware (`backend/middleware/`):** Centralized JWT verification, role-based authorization (`patient`, `doctor`, `admin`), rate limiting, request validation, and global error handling.
 
 ---
 
@@ -98,21 +76,32 @@ DoctorP strictly implements the **Model-View-Controller (MVC)** architectural pa
 
 ```
 doctorp-healthcare-booking/
-├── frontend/                              # React 18 + Vite SPA Frontend
+├── frontend/                              # React 18 + Vite 6 SPA Frontend
+│   ├── public/
+│   │   └── images/
+│   │       ├── clinic-atrium.jpg          # Smart OPD hospital spotlight visual
+│   │       └── telehealth-consult.jpg     # Hero WebRTC consultation visual
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── doctors/
 │   │   │   │   └── DoctorCard.jsx
 │   │   │   ├── layout/
 │   │   │   │   ├── Footer.jsx
-│   │   │   │   └── Navbar.jsx
+│   │   │   │   └── Navbar.jsx             # Role-themed header + NotificationBell
 │   │   │   ├── modals/
 │   │   │   │   ├── DigitalPassModal.jsx
+│   │   │   │   ├── MedicalRecordPreviewModal.jsx
 │   │   │   │   ├── PaymentModal.jsx
 │   │   │   │   ├── PrescriptionViewerModal.jsx
+│   │   │   │   ├── RescheduleModal.jsx
 │   │   │   │   ├── ReviewModal.jsx
 │   │   │   │   └── SymptomCheckerModal.jsx
+│   │   │   ├── notifications/
+│   │   │   │   └── NotificationBell.jsx
+│   │   │   ├── opd/
+│   │   │   │   └── LiveOpdQueueCard.jsx
 │   │   │   └── telehealth/
+│   │   │       ├── IncomingCallListener.jsx
 │   │   │       └── TelehealthRoom.jsx
 │   │   ├── context/
 │   │   │   ├── AuthContext.jsx
@@ -132,88 +121,113 @@ doctorp-healthcare-booking/
 │   │   │       ├── MyAppointmentsPage.jsx
 │   │   │       └── NotFoundPage.jsx
 │   │   ├── services/
-│   │   │   └── api.js                     # Unified fetch client
+│   │   │   └── api.js                     # Unified fetch client with /api & localhost:5000 fallback
 │   │   ├── styles/
-│   │   │   └── index.css                  # Healthcare design system
-│   │   ├── App.jsx                        # React Router & layout shell
+│   │   │   └── index.css
+│   │   ├── App.jsx
 │   │   └── main.jsx
 │   ├── index.html
-│   ├── vite.config.js
-│   ├── .env.example
+│   ├── vite.config.js                     # Proxies /api -> http://localhost:5000
 │   └── package.json
 │
-├── backend/                               # Backend REST API (Express + Mongoose)
+├── backend/                               # Express 5 + Mongoose REST API
 │   ├── config/
-│   │   └── db.js                          # MongoDB connection
+│   │   └── db.js
 │   ├── models/
-│   │   ├── User.js                        # User accounts & auth
-│   │   ├── DoctorProfile.js               # Doctor credentials & clinical data
-│   │   ├── Appointment.js                 # Scheduled appointments & status
-│   │   ├── Slot.js                        # Live slot locking & status
-│   │   ├── MedicalRecord.js               # Patient medical records vault
-│   │   ├── Review.js                      # Patient ratings & comments
-│   │   └── Symptom.js                     # AI symptom taxonomy
+│   │   ├── Appointment.js                 # Bookings, payment fields, OPD token & reschedule state
+│   │   ├── DoctorProfile.js               # Clinician metadata, verification, map coordinates
+│   │   ├── MedicalRecord.js               # Vault metadata & attached PDF/scan storage refs
+│   │   ├── Notification.js                # Role-based in-app notifications
+│   │   ├── OpdQueue.js                    # Daily doctor-level current OPD token tracker
+│   │   ├── Review.js                      # Patient ratings & reviews
+│   │   ├── Slot.js                        # Slot availability & 5-minute booking holds
+│   │   ├── Symptom.js                     # Clinical symptom taxonomy
+│   │   └── User.js                        # Patient, doctor, and admin accounts
 │   ├── controllers/
+│   │   ├── adminController.js
+│   │   ├── appointmentController.js
 │   │   ├── authController.js
 │   │   ├── doctorController.js
-│   │   ├── appointmentController.js
+│   │   ├── notificationController.js
+│   │   ├── opdController.js
 │   │   ├── patientController.js
-│   │   ├── adminController.js
-│   │   ├── symptomController.js
-│   │   └── reviewController.js
+│   │   ├── reviewController.js
+│   │   └── symptomController.js
 │   ├── routes/
+│   │   ├── adminRoutes.js
+│   │   ├── appointmentRoutes.js
 │   │   ├── authRoutes.js
 │   │   ├── doctorRoutes.js
-│   │   ├── appointmentRoutes.js
+│   │   ├── notificationRoutes.js
+│   │   ├── opdRoutes.js
 │   │   ├── patientRoutes.js
-│   │   ├── adminRoutes.js
-│   │   ├── symptomRoutes.js
-│   │   └── reviewRoutes.js
+│   │   ├── reviewRoutes.js
+│   │   └── symptomRoutes.js
 │   ├── middleware/
-│   │   ├── authMiddleware.js              # JWT token verification
-│   │   ├── roleMiddleware.js              # Role-based access control
-│   │   ├── errorMiddleware.js             # Centralized 404 & error handler
-│   │   └── validateRequest.js             # Request validation checker
+│   │   ├── authMiddleware.js              # protect & protectQueryOrHeader JWT checks
+│   │   ├── errorMiddleware.js
+│   │   ├── roleMiddleware.js
+│   │   └── validateRequest.js
 │   ├── utils/
-│   │   └── generateToken.js               # JWT generator
+│   │   ├── generateToken.js
+│   │   ├── notificationHelper.js
+│   │   └── opdHelper.js
 │   ├── scripts/
-│   │   └── seedDoctors.js                 # Realistic seed data script
-│   ├── app.js                             # Express app, API routes, & SPA serving
-│   ├── server.js                          # Backend server entrypoint
+│   │   └── seedDoctors.js                 # Seeds 17 doctors, symptoms, slots, reviews, demo users
+│   ├── app.js                             # Express config, telehealth signaling, API mounts, SPA serving
+│   ├── server.js                          # HTTP entrypoint
 │   └── package.json
 │
-├── docs/                                  # Project Documentation
-│   ├── API_DOCUMENTATION.md               # Complete REST API reference
-│   ├── POSTMAN_TESTING.md                 # Postman & Thunder Client testing guide
+├── docs/                                  # Supplemental docs & Postman collection
+│   ├── API_DOCUMENTATION.md
+│   ├── POSTMAN_TESTING.md
 │   ├── doctor_appointment_documentation.md
 │   └── doctor_appointment.postman_collection.json
 │
-├── package.json                           # Root scripts (start, dev, build, seed)
+├── package.json                           # Root scripts: start, dev, build, frontend:dev, seed
 ├── .env.example
-├── .gitignore                             # Root gitignore
-└── README.md                              # Project Master Guide
+├── .gitignore
+└── README.md
 ```
+
+---
+
+## 🌐 Core REST API Endpoints
+
+| Module | Endpoints | Access |
+|---|---|---|
+| **Health** | `GET /api/health` | Public |
+| **Auth** | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/logout` | Public / Protected |
+| **Doctors & Slots** | `GET /api/doctors`, `GET /api/doctors/map`, `GET /api/doctors/:id`, `GET /api/doctors/:id/availability`, `POST/PATCH /api/doctors/profile`, `PUT /api/doctors/availability`, `POST /api/doctors/slots/batch-generate`, `POST /api/doctors/slots/lock` | Public / Doctor / Protected |
+| **Appointments & Payments** | `POST /api/appointments/payment/create-order`, `POST /api/appointments/payment/verify`, `POST /api/appointments`, `GET /api/appointments/my`, `GET /api/appointments/:id`, `PATCH /api/appointments/:id/cancel`, `PATCH /api/appointments/:id/reschedule`, `PATCH /api/appointments/:id/status`, `GET /api/appointments` | Protected / Doctor / Admin |
+| **OPD Queue** | `GET /api/opd/my-queues`, `GET /api/opd/doctor/:doctorId`, `POST /api/opd/call-next` | Protected / Doctor |
+| **Patient Vault & Files** | `GET/PATCH /api/patients/profile`, `GET /api/patients/stats`, `GET/POST /api/patients/records`, `GET /api/patients/records/:id/file`, `DELETE /api/patients/records/:id`, `GET /api/patients/:patientId/records` | Protected / Doctor / Admin |
+| **Notifications** | `GET /api/notifications`, `PATCH /api/notifications/read-all`, `PATCH /api/notifications/:id/read` | Protected |
+| **Symptom Triage** | `POST /api/symptoms/check`, `GET /api/symptoms` | Public |
+| **Reviews** | `POST /api/reviews`, `GET /api/reviews/doctor/:doctorId` | Protected / Public |
+| **Telehealth Signaling** | `POST /api/telehealth/signal`, `GET /api/telehealth/signal`, `GET /api/telehealth/signal/:appointmentId`, `DELETE /api/telehealth/signal/:appointmentId` | Protected |
+| **Admin** | `GET /api/admin/dashboard`, `GET/POST /api/admin/doctors`, `PATCH /api/admin/doctors/:id/approval`, `DELETE /api/admin/doctors/:id`, `GET /api/admin/patients`, `GET /api/admin/appointments` | Admin |
 
 ---
 
 ## ⚡ Local Installation & Setup
 
 ### Prerequisites
-- **Node.js** (v18.0.0 or higher recommended)
-- **MongoDB** (Local MongoDB Community Server running or a free MongoDB Atlas connection string)
+- **Node.js** (v18.0.0 or higher; v20+ recommended)
+- **MongoDB** (Local Community Server at `127.0.0.1:27017` or a MongoDB Atlas connection string)
 
 ### 1. Clone the Repository
 ```bash
 git clone <your-repository-url>
-cd doctorp
+cd doctorp-healthcare-booking
 ```
 
 ### 2. Configure Environment Variables
-At the project root, copy `.env.example` to `.env`:
+Copy `.env.example` to `.env` in the repository root:
 ```bash
 cp .env.example .env
 ```
-Ensure your `.env` contains:
+Example `.env` for local development:
 ```env
 PORT=5000
 NODE_ENV=development
@@ -222,7 +236,6 @@ JWT_SECRET=super_secret_jwt_doctor_appointment_key_2026
 JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
-*(If using MongoDB Atlas, replace `MONGODB_URI` with your Atlas SRV connection string).*
 
 ### 3. Install Dependencies
 ```bash
@@ -231,96 +244,68 @@ npm install --prefix frontend
 ```
 
 ### 4. Seed the Database
-Populate verified doctors across all specialties, AI symptoms, and demo accounts:
+Populate 17 specialists across medical departments, AI symptom categories, sample slots, reviews, and demo accounts:
 ```bash
 npm run seed
 ```
 
-### 5. Run the Application
-Start the backend server:
+### 5. Build & Run the Application
+
+**Option A — Single Server (Production Build served by Express):**
 ```bash
-npm run dev
-# Or production mode:
+npm run build
 npm start
 ```
-The server will output:
+Open **[http://localhost:5000](http://localhost:5000)** in your browser (`GET /api/health` is available at `/api/health`).
+
+**Option B — Full-Stack Development Mode (Hot Reload):**
+Run the backend and Vite frontend dev server in separate terminals:
+```bash
+# Terminal 1: Backend API on port 5000
+npm run dev
+
+# Terminal 2: Vite React dev server on port 5173 (proxies /api -> localhost:5000)
+npm run frontend:dev
 ```
-✅ MongoDB Connected: 127.0.0.1/doctorp
-🚀 Server running in development mode on port 5000
-🏥 Health Check: http://localhost:5000/api/health
-🌐 Application UI: http://localhost:5000/
-```
-Open **[http://localhost:5000](http://localhost:5000)** in your web browser. The Express server serves both the REST API and the frontend application together!
+Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
 ---
 
 ## 🔑 Demo Login Credentials
 
-For quick evaluation during college demos, use these accounts (or click the **1-Click Demo Buttons** on the sign-in page):
+Use the **1-Click Demo Buttons** on the login page or sign in manually with:
 
-| Role | Email Address | Password | Permissions |
+| Role | Email Address | Password | Capabilities |
 |---|---|---|---|
-| 👑 **Admin** | `admin@doctorp.com` | `Admin@123` | Full dashboard, doctor verification, all appointments |
-| 👨‍⚕️ **Doctor** | `dr.sharma@doctorp.com` | `Doctor@123` | Accept/reject visits, slot scheduler, profile settings |
-| 👤 **Patient** | `patient@doctorp.com` | `Patient@123` | Book slots, cancel visits, submit reviews |
+| 👑 **Admin** | `admin@doctorp.com` | `Admin@123` | Approve/reject doctors, manage platform bookings & analytics |
+| 👨‍⚕️ **Doctor** | `dr.sharma@doctorp.com` | `Doctor@123` | Call OPD tokens, manage slots, launch WebRTC calls, inspect reports, issue digital Rx |
+| 👤 **Patient** | `patient@doctorp.com` | `Patient@123` | Book/reschedule/cancel slots, upload PDF reports, join WebRTC calls, track OPD tokens |
 
 ---
 
-## ☁️ MongoDB Atlas Cloud Setup
+## ☁️ Deployment Guide
 
-1. Create a free account at [mongodb.com/atlas](https://www.mongodb.com/cloud/atlas).
-2. Create a new free **M0 Sandbox** cluster.
-3. Under **Security → Database Access**, create a user (e.g. `doctorp_admin`) with password.
-4. Under **Security → Network Access**, add IP address `0.0.0.0/0` (Allow access from anywhere) so Render can connect.
-5. Under **Clusters → Connect → Drivers**, copy the connection string:
-   ```
-   mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/doctorp?retryWrites=true&w=majority
-   ```
-6. Add this string as `MONGODB_URI` in your Render Environment Variables.
+### Single-Service Deployment (Render / Railway)
+- **Build Command:** `npm install && npm install --prefix frontend && npm run build`
+- **Start Command:** `npm start`
+- **Environment Variables:** `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL`
 
----
-
-## 🚀 Deployment Guide
-
-### Deploying Backend to Render
-1. Create a new **Web Service** on [Render](https://render.com).
-2. Connect your GitHub repository.
-3. Configure the service:
-   - **Root Directory:** `backend`
-   - **Environment:** `Node`
-   - **Build Command:** `npm install`
-   - **Start Command:** `node server.js`
-4. Add Environment Variables in the Render dashboard:
-   - `PORT`: `5000` (or leave default, Render sets `PORT` automatically)
-   - `NODE_ENV`: `production`
-   - `MONGODB_URI`: `<Your MongoDB Atlas SRV URI>`
-   - `JWT_SECRET`: `<Your secure random string>`
-   - `CLIENT_URL`: `https://<your-frontend>.vercel.app`
-5. Click **Deploy Web Service**. Verify `GET https://<your-render-url>.onrender.com/api/health` returns `200 OK`.
-
-### Deploying Frontend to Vercel / Netlify
-1. Create a new site on [Vercel](https://vercel.com) or [Netlify](https://netlify.com).
-2. Connect your GitHub repository.
-3. Configure:
-   - **Root Directory:** `frontend`
-   - **Build Command:** `npm run build`
-   - **Output Directory:** `dist`
-4. Set `VITE_API_BASE_URL=https://<your-render-url>.onrender.com/api` in your frontend environment variables.
-5. Deploy and verify seamless communication with your cloud API.
+### Split Frontend (Vercel / Netlify) + Backend (Render)
+1. **Backend (`backend`):** Root directory `backend`, build `npm install`, start `node server.js`.
+2. **Frontend (`frontend`):** Root directory `frontend`, build `npm run build`, output directory `dist`, set `VITE_API_BASE_URL=https://<your-backend-host>/api`.
 
 ---
 
 ## 🔮 Future Enhancements
-- Video Consultation integration using WebRTC / Daily.co.
-- Automated SMS / Email appointment reminders using Twilio / SendGrid.
-- Online payment gateway integration (Razorpay / Stripe) for consultation fees.
-- Telemedicine electronic medical prescription (EHR) PDF generation.
+- Persistent WebSocket signaling (`Socket.IO`) + TURN relay support for strict mobile/corporate NAT networks.
+- Automated SMS, WhatsApp, and Email reminders via Twilio / SendGrid.
+- Multi-member Family Profiles for booking visits on behalf of dependents.
+- Client-side printable PDF export for paid invoices and digital prescriptions.
 
 ---
 
 ## 📄 License
 This project is developed as an academic capstone project. Feel free to reference and build upon it!
-
 
 ---
 
