@@ -11,25 +11,6 @@
 
 > **A full-stack healthcare appointment booking, live clinic OPD queue, and WebRTC telehealth platform built with React, Vite, Express 5, and MongoDB following modular MVC architecture.**
 
-<p align="center">
-  <img src="frontend/public/images/telehealth-consult.jpg" alt="DoctorP Telehealth Video Consultation" width="860" />
-</p>
-
----
-
-## 🖼️ Healthcare Platform Visuals
-
-<p align="center">
-  <img src="frontend/public/images/telehealth-consult.jpg" alt="HD WebRTC Telehealth Consultation" width="48%" />
-  &nbsp;
-  <img src="frontend/public/images/clinic-atrium.jpg" alt="Smart Hospital OPD Reception & Digital Kiosks" width="48%" />
-</p>
-
-| Visual | Module | Highlights |
-|---|---|---|
-| **Telehealth Consultations** | `TelehealthRoom` & `IncomingCallListener` | HD WebRTC browser calls, `getDisplayMedia` screen sharing, live clinical chat, and in-call PDF/scan report drawer |
-| **Smart OPD Experience** | `OpdQueue` & `LiveOpdQueueCard` | Daily sequential OPD token tracking (`#01`, `#02`...), Doctor **"Call Next Token"**, and live patient ETA alerts |
-
 ---
 
 ## 📌 Project Overview
@@ -64,9 +45,9 @@
 
 ```mermaid
 flowchart TB
-    Browser["Browser (React 18 + Vite 6 SPA)"] -->|"HTTP / JSON / WebRTC Signaling"| Routes["Express 5 Routers & Middleware\n(auth, role, rate-limit, validate)"]
-    Routes --> Controllers["Controllers\n(auth, doctor, appointment, opd, patient, notification, symptom, review, admin)"]
-    Controllers --> Models["Mongoose 9 Models\n(User, DoctorProfile, Appointment, Slot, OpdQueue, MedicalRecord, Notification, Review, Symptom)"]
+    Browser["Browser - React 18 & Vite 6 SPA"] -->|HTTP JSON & WebRTC Signaling| Routes["Express 5 Routers & Auth Middleware"]
+    Routes --> Controllers["Controllers - Auth, Doctors, Bookings, OPD, Vault, Alerts"]
+    Controllers --> Models["Mongoose 9 Models & Schemas"]
     Models --> DB[("MongoDB")]
 ```
 
