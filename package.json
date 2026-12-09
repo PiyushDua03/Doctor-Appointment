@@ -1,15 +1,32 @@
 {
   "name": "doctorp",
   "version": "1.0.0",
-  "description": "DoctorP - Full-Stack Healthcare Appointment Booking Platform",
-  "private": true,
+  "description": "DoctorP Healthcare Platform — CE1 (Vanilla HTML/CSS/JS + API), CE2 (MVC Backend), FE (React + Vite)",
+  "main": "CE2/server.js",
   "scripts": {
-    "setup": "npm --prefix backend install",
-    "start": "npm --prefix backend start",
-    "dev": "npm --prefix backend run dev",
-    "seed": "npm --prefix backend run seed",
-    "test": "npm --prefix backend test",
-    "frontend": "npm --prefix frontend start"
+    "start": "node CE2/server.js",
+    "dev": "nodemon CE2/server.js",
+    "postinstall": "node CE2/scripts/ensureFrontendBuild.js",
+    "build": "npm run build --prefix FE",
+    "frontend:dev": "npm run dev --prefix FE",
+    "frontend:build": "npm run build --prefix FE",
+    "seed": "node CE2/scripts/seedDoctors.js",
+    "ce1:start": "node CE1/backend/server.js"
   },
-  "license": "ISC"
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.8",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.1",
+    "express-validator": "^7.3.2",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.3",
+    "morgan": "^1.12.1"
+  }
 }

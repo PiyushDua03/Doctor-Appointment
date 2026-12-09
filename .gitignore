@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 */node_modules/
+*/*/node_modules/
 
 # Environment variables
 .env
@@ -8,14 +9,18 @@ node_modules/
 .env.development.local
 .env.test.local
 .env.production.local
-backend/.env
-frontend/.env
-frontend/.env.local
+CE1/.env
+CE1/backend/.env
+CE2/.env
+FE/.env
+FE/.env.local
 
-# Build output
+# Build output & runtime uploads
 dist/
 build/
-frontend/dist/
+FE/dist/
+CE1/uploads/
+CE2/uploads/
 
 # Logs
 npm-debug.log*
