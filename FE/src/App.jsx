@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { ToastProvider } from './context/ToastContext';
 import { Navbar } from './components/layout/Navbar';
@@ -40,17 +40,6 @@ export const App = () => {
                 <Route path="/patient-dashboard" element={<PatientDashboardPage />} />
                 <Route path="/doctor-dashboard" element={<DoctorDashboardPage />} />
                 <Route path="/admin-dashboard" element={<AdminDashboardPage />} />
-
-                {/* Legacy .html Route Redirects for Backwards Compatibility */}
-                <Route path="/index.html" element={<Navigate to="/" replace />} />
-                <Route path="/doctors.html" element={<Navigate to="/doctors" replace />} />
-                <Route path="/doctor-details.html" element={<Navigate to="/doctors" replace />} />
-                <Route path="/login.html" element={<Navigate to="/login" replace />} />
-                <Route path="/register.html" element={<Navigate to="/register" replace />} />
-                <Route path="/my-appointments.html" element={<Navigate to="/my-appointments" replace />} />
-                <Route path="/patient-dashboard.html" element={<Navigate to="/patient-dashboard" replace />} />
-                <Route path="/doctor-dashboard.html" element={<Navigate to="/doctor-dashboard" replace />} />
-                <Route path="/admin-dashboard.html" element={<Navigate to="/admin-dashboard" replace />} />
 
                 {/* 404 Catch-All */}
                 <Route path="*" element={<NotFoundPage />} />
