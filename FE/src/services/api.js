@@ -9,6 +9,8 @@ function normalizeApiBaseUrl(raw) {
   return cleaned;
 }
 
+const DEFAULT_PROD_API_URL = 'https://doctor-appointment-10-enoj.onrender.com/api';
+
 const API_BASE_URL = (() => {
   if (typeof window !== 'undefined' && window.DOCTORP_API_URL) {
     return normalizeApiBaseUrl(window.DOCTORP_API_URL);
@@ -16,9 +18,15 @@ const API_BASE_URL = (() => {
   if (import.meta?.env?.VITE_API_BASE_URL) {
     return normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
   }
-  // When running with Vite dev server (port 5173), Vite proxies /api to port 5000
-  // Or in production when served from same host
-  return '/api';
+  // Use same-origin /api locally (Vite proxy / Express) and when hosted directly on the Render API domain
+  if (
+    typeof window !== 'undefined' &&
+    ['localhost', '127.0.0.1', 'doctor-appointment-10-enoj.onrender.com'].includes(window.location.hostname)
+  ) {
+    return '/api';
+  }
+  // Fallback to live Render CE2 backend when FE is deployed standalone (Vercel / Netlify / Static Site)
+  return import.meta?.env?.PROD ? DEFAULT_PROD_API_URL : '/api';
 })();
 
 export async function apiFetch(endpoint, options = {}) {

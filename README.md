@@ -12,6 +12,9 @@
 > **A full-stack healthcare appointment booking, live clinic OPD queue, and WebRTC telehealth platform built with React, Vite, Express 5, and MongoDB following modular MVC architecture.**
 
 🌐 **Live Deployed App:** [https://doctor-appointment-10-enoj.onrender.com](https://doctor-appointment-10-enoj.onrender.com)
+- **API Health Check:** [https://doctor-appointment-10-enoj.onrender.com/api/health](https://doctor-appointment-10-enoj.onrender.com/api/health)
+- **GitHub Repository:** [https://github.com/PiyushDua03/Doctor-Appointment](https://github.com/PiyushDua03/Doctor-Appointment)
+
 ---
 
 ## 📌 Project Overview
@@ -283,9 +286,9 @@ Use the **1-Click Demo Buttons** on the login page or sign in manually with:
 - **Start Command:** `npm start`
 - **Environment Variables:** `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `CLIENT_URL`
 
-### Split FE (Vercel / Netlify) + CE2 Backend (Render)
-1. **Backend (`CE2`):** Root directory `.` (or `CE2`), build `npm install`, start `npm start`.
-2. **Frontend (`FE`):** Root directory `FE`, build `npm run build`, output directory `dist`, set `VITE_API_BASE_URL=https://<your-backend-host>/api`.
+### Split FE (Vercel / Netlify / Render Static Site) + CE2 Backend (Render)
+1. **Backend (`CE2`):** Root directory `CE2` (or `.`), build `npm install`, start `npm start`, health check `/api/health`. Deployed at https://doctor-appointment-10-enoj.onrender.com.
+2. **Frontend (`FE`):** Root directory `FE`, build `npm run build`, output directory `dist`, set `VITE_API_BASE_URL=https://doctor-appointment-10-enoj.onrender.com/api` (already configured as the default split-host fallback in `FE/src/services/api.js` and [render.yaml](render.yaml), with SPA routing via [FE/vercel.json](FE/vercel.json) and [FE/public/_redirects](FE/public/_redirects)).
 
 ---
 
