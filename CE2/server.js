@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 5000;
 // Connect to MongoDB and start server immediately
 const startServer = async () => {
   try {
-    const server = app.listen(PORT, () => {
+    const server = app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
       console.log(`🏥 Health Check: http://localhost:${PORT}/api/health`);
       console.log(`🌐 Application UI: http://localhost:${PORT}/`);

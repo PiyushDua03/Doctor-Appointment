@@ -1,11 +1,20 @@
 // Unified API Client for DoctorP React Application
 
+function normalizeApiBaseUrl(raw) {
+  const cleaned = String(raw || '').trim().replace(/\/+$/, '');
+  if (!cleaned) return '/api';
+  if (/^https?:\/\//i.test(cleaned)) {
+    return cleaned.endsWith('/api') ? cleaned : `${cleaned}/api`;
+  }
+  return cleaned;
+}
+
 const API_BASE_URL = (() => {
   if (typeof window !== 'undefined' && window.DOCTORP_API_URL) {
-    return window.DOCTORP_API_URL;
+    return normalizeApiBaseUrl(window.DOCTORP_API_URL);
   }
   if (import.meta?.env?.VITE_API_BASE_URL) {
-    return import.meta.env.VITE_API_BASE_URL;
+    return normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
   }
   // When running with Vite dev server (port 5173), Vite proxies /api to port 5000
   // Or in production when served from same host
@@ -43,8 +52,11 @@ export async function apiFetch(endpoint, options = {}) {
 
     return data;
   } catch (err) {
-    // If running Vite standalone and proxy isn't hit, fallback to direct port 5000
-    if (err.message?.includes('Failed to fetch') && !url.includes(':5000')) {
+    // Only fallback to local port 5000 during local development
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    if (isLocalHost && err.message?.includes('Failed to fetch') && !url.includes(':5000')) {
       const directUrl = `http://localhost:5000/api${cleanEndpoint}`;
       const response = await fetch(directUrl, {
         ...options,

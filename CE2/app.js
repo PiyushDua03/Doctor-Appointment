@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
+const mongoose = require('mongoose');
 const path = require('path');
 const fs = require('fs');
 const { notFound, errorHandler } = require('./middleware/errorMiddleware');
@@ -20,6 +21,9 @@ const opdRoutes = require('./routes/opdRoutes');
 
 const app = express();
 
+// Trust first proxy hop on cloud hosts like Render for accurate client IP & rate limiting
+app.set('trust proxy', 1);
+
 // Security HTTP headers configured for React, Leaflet, and Google Fonts assets
 app.use(
   helmet({
@@ -28,7 +32,12 @@ app.use(
   })
 );
 
-// CORS configuration - support local development and production frontends
+// CORS configuration - support local development and split production frontends
+const configuredOrigins = String(process.env.CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
+
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
@@ -36,8 +45,8 @@ const allowedOrigins = [
   'http://localhost:8080',
   'http://127.0.0.1:5500',
   'http://127.0.0.1:5173',
-  process.env.CLIENT_URL,
-].filter(Boolean);
+  ...configuredOrigins,
+];
 
 app.use(
   cors({
@@ -71,9 +80,12 @@ if (fs.existsSync(frontendDistPath)) {
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {
+  const readyState = mongoose.connection.readyState;
   res.status(200).json({
     status: 'ok',
     service: 'DoctorP Appointment API',
+    dbConnected: readyState === 1,
+    dbState: readyState,
     uptime: `${Math.floor(process.uptime())}s`,
     timestamp: new Date().toISOString(),
     environment: process.env.NODE_ENV || 'development',
@@ -159,10 +171,20 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/opd', opdRoutes);
 
-// SPA Client-Side Routing Fallback for non-API GET requests
+// SPA Client-Side Routing Fallback (when FE/dist exists) or standalone API root status
 app.use((req, res, next) => {
-  if (req.method === 'GET' && !req.path.startsWith('/api') && fs.existsSync(path.join(frontendDistPath, 'index.html'))) {
-    return res.sendFile(path.join(frontendDistPath, 'index.html'));
+  if (req.method === 'GET' && !req.path.startsWith('/api')) {
+    const indexHtmlPath = path.join(frontendDistPath, 'index.html');
+    if (fs.existsSync(indexHtmlPath)) {
+      return res.sendFile(indexHtmlPath);
+    }
+    if (req.path === '/') {
+      return res.status(200).json({
+        status: 'ok',
+        service: 'DoctorP CE2 Backend API',
+        health: '/api/health',
+      });
+    }
   }
   next();
 });

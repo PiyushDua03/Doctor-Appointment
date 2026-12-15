@@ -8,7 +8,7 @@ export function buildRecordFileUrl(record) {
   const raw = record.fileUrl || '';
 
   if (raw.startsWith('/api/patients/records/')) {
-    const cleanBase = API_BASE_URL.replace(/\/api$/, '');
+    const cleanBase = API_BASE_URL.replace(/\/api\/?$/, '');
     return `${cleanBase}${raw}?token=${encodeURIComponent(token)}`;
   }
   return raw;
