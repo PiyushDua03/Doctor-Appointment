@@ -11,6 +11,7 @@
 
 > **A full-stack healthcare appointment booking, live clinic OPD queue, and WebRTC telehealth platform built with React, Vite, Express 5, and MongoDB following modular MVC architecture.**
 
+🌐 **Live Deployed App:** [https://doctor-appointment-10-enoj.onrender.com](https://doctor-appointment-10-enoj.onrender.com)
 ---
 
 ## 📌 Project Overview
